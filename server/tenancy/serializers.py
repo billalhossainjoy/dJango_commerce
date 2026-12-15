@@ -39,16 +39,19 @@ class TenantLoginContextSerializer(serializers.ModelSerializer):
 
 
 class TenantSettingsSerializer(serializers.ModelSerializer):
-    subdomain = serializers.SerializerMethodField()
+    store_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Tenant
-        fields = ("name", "slug", "subdomain")
-        read_only_fields = ("subdomain",)
+        fields = ("name", "slug", "store_url")
+        read_only_fields = ("store_url",)
         extra_kwargs: dict[str, dict[str, object]] = {"slug": {"validators": []}}
 
-    def get_subdomain(self, tenant: Tenant) -> str:
-        return f"{tenant.slug}.{settings.PLATFORM_ROOT_DOMAIN}"
+    def get_store_url(self, tenant: Tenant) -> str:
+        frontend_origin = settings.PLATFORM_FRONTEND_ORIGIN.rstrip("/")
+        if settings.TENANT_ROUTING_MODE == "path":
+            return f"{frontend_origin}/store/{tenant.slug}"
+        return f"https://{tenant.slug}.{settings.PLATFORM_ROOT_DOMAIN}"
 
     def validate_name(self, value: str) -> str:
         if not value.strip():
@@ -65,14 +68,15 @@ class TenantSettingsSerializer(serializers.ModelSerializer):
         if self.instance is not None:
             tenants = tenants.exclude(id=self.instance.id)
         if tenants.exists():
-            raise serializers.ValidationError("This subdomain is already taken.")
+            raise serializers.ValidationError("This store URL is already taken.")
 
-        hostname = f"{slug}.{settings.PLATFORM_ROOT_DOMAIN}"
-        hostnames = TenantHostname.objects.filter(hostname__iexact=hostname)
-        if self.instance is not None:
-            hostnames = hostnames.exclude(tenant=self.instance)
-        if hostnames.exists():
-            raise serializers.ValidationError("This subdomain is already taken.")
+        if settings.TENANT_ROUTING_MODE == "subdomain":
+            hostname = f"{slug}.{settings.PLATFORM_ROOT_DOMAIN}"
+            hostnames = TenantHostname.objects.filter(hostname__iexact=hostname)
+            if self.instance is not None:
+                hostnames = hostnames.exclude(tenant=self.instance)
+            if hostnames.exists():
+                raise serializers.ValidationError("This subdomain is already taken.")
         return slug
 
     def update(self, tenant: Tenant, validated_data) -> Tenant:
@@ -80,16 +84,19 @@ class TenantSettingsSerializer(serializers.ModelSerializer):
         tenant.slug = validated_data.get("slug", tenant.slug)
         tenant.save(update_fields=("name", "slug", "updated_at"))
 
-        hostname = f"{tenant.slug}.{settings.PLATFORM_ROOT_DOMAIN}"
-        subdomain = tenant.hostnames.filter(kind=TenantHostname.Kind.SUBDOMAIN).first()
-        if subdomain is None:
-            TenantHostname.objects.create(
-                tenant=tenant,
-                hostname=hostname,
-                kind=TenantHostname.Kind.SUBDOMAIN,
-                is_canonical=not tenant.hostnames.filter(is_canonical=True).exists(),
-            )
-        elif subdomain.hostname != hostname:
-            subdomain.hostname = hostname
-            subdomain.save(update_fields=("hostname", "updated_at"))
+        if settings.TENANT_ROUTING_MODE == "subdomain":
+            hostname = f"{tenant.slug}.{settings.PLATFORM_ROOT_DOMAIN}"
+            subdomain = tenant.hostnames.filter(
+                kind=TenantHostname.Kind.SUBDOMAIN
+            ).first()
+            if subdomain is None:
+                TenantHostname.objects.create(
+                    tenant=tenant,
+                    hostname=hostname,
+                    kind=TenantHostname.Kind.SUBDOMAIN,
+                    is_canonical=not tenant.hostnames.filter(is_canonical=True).exists(),
+                )
+            elif subdomain.hostname != hostname:
+                subdomain.hostname = hostname
+                subdomain.save(update_fields=("hostname", "updated_at"))
         return tenant
