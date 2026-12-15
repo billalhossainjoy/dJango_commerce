@@ -65,10 +65,11 @@ class SignupSerializer(CurrentUserSerializer):
                 billing_required=True,
             )
             TenantOwner.objects.create(user=user, tenant=tenant)
-            TenantHostname.objects.create(
-                tenant=tenant,
-                hostname=f"{slug}.{settings.PLATFORM_ROOT_DOMAIN}",
-            )
+            if settings.TENANT_ROUTING_MODE == "subdomain":
+                TenantHostname.objects.create(
+                    tenant=tenant,
+                    hostname=f"{slug}.{settings.PLATFORM_ROOT_DOMAIN}",
+                )
             send_account_link(user, verification=True)
 
         return user
