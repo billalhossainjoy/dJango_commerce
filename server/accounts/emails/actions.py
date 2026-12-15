@@ -39,6 +39,8 @@ def frontend_origin(user: User) -> str:
     if user.account_type == User.AccountType.PLATFORM:
         return urlunsplit((origin.scheme, origin.netloc, "", "", ""))
     assert user.tenant is not None
+    if settings.TENANT_ROUTING_MODE == "path":
+        return f"{origin.scheme}://{origin.netloc}/store/{user.tenant.slug}"
     hostname = f"{user.tenant.slug}.{settings.PLATFORM_ROOT_DOMAIN}"
     port = f":{origin.port}" if origin.port else ""
     return f"{origin.scheme}://{hostname}{port}"
