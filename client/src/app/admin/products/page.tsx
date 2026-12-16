@@ -15,6 +15,8 @@ import {
   type DataTableFilter,
 } from "@/components/ui/data-table";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { useAdminTenantSlug } from "@/components/admin/admin-tenant-context";
+import { tenantHref } from "@/lib/tenant-path";
 
 const priceFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -41,6 +43,7 @@ function getProductRowId(product: Product) {
 }
 
 export default function ProductsPage() {
+  const tenantSlug = useAdminTenantSlug();
   const currentUser = useCurrentUser();
   const products = useProducts();
   const deleteProduct = useDeleteProduct();
@@ -124,7 +127,7 @@ export default function ProductsPage() {
                 className="border-slate-300 bg-white text-slate-700"
                 variant="outline"
               >
-                <Link href={`/admin/products/${row.original.id}/update`}>
+                <Link href={tenantHref(tenantSlug, `/admin/products/${row.original.id}/update`)}>
                   Edit
                 </Link>
               </Button>
@@ -178,7 +181,7 @@ export default function ProductsPage() {
           className="h-10 bg-indigo-600 px-4 text-white shadow-sm hover:bg-indigo-700"
           size="lg"
         >
-          <Link href="/admin/products/create">Add product</Link>
+          <Link href={tenantHref(tenantSlug, "/admin/products/create")}>Add product</Link>
         </Button>
       </div>
 
