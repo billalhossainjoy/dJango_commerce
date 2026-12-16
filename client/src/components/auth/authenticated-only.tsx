@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { useSubscription } from "@/app/admin/billing/use-billing";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useAuthStore } from "@/stores/auth-store";
+import { tenantHref } from "@/lib/tenant-path";
 
 export function AuthenticatedOnly({
   tenantSlug,
@@ -28,7 +29,7 @@ export function AuthenticatedOnly({
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.replace("/login");
+      router.replace(tenantHref(tenantSlug, "/login"));
       return;
     }
 
@@ -40,6 +41,13 @@ export function AuthenticatedOnly({
     }
 
     if (tenantSlug && ownerTenant?.slug !== tenantSlug) {
+      if (process.env.NEXT_PUBLIC_TENANT_ROUTING_MODE === "path") {
+        if (ownerTenant?.slug) {
+          router.replace(tenantHref(ownerTenant.slug, pathname));
+        }
+        return;
+      }
+
       const hostname =
         ownerTenant?.canonical_hostname ??
         process.env.NEXT_PUBLIC_PLATFORM_HOSTNAME ??
@@ -48,8 +56,12 @@ export function AuthenticatedOnly({
       return;
     }
 
-    if (!tenantSlug && ownerTenant?.canonical_hostname) {
-      redirectToHostname(ownerTenant.canonical_hostname, pathname);
+    if (!tenantSlug && ownerTenant?.slug) {
+      if (process.env.NEXT_PUBLIC_TENANT_ROUTING_MODE === "path") {
+        router.replace(tenantHref(ownerTenant.slug, pathname));
+      } else if (ownerTenant.canonical_hostname) {
+        redirectToHostname(ownerTenant.canonical_hostname, pathname);
+      }
       return;
     }
 
@@ -58,7 +70,7 @@ export function AuthenticatedOnly({
       subscription.data &&
       !subscription.data.has_access
     ) {
-      router.replace("/admin/billing?subscription=required");
+      router.replace(tenantHref(tenantSlug, "/admin/billing?subscription=required"));
     }
   }, [
     currentUser.data,
@@ -100,7 +112,8 @@ export function AuthenticatedOnly({
   }
 
   if (!tenantSlug && ownerTenant) {
-    return ownerTenant.canonical_hostname ? (
+    return process.env.NEXT_PUBLIC_TENANT_ROUTING_MODE === "path" ||
+      ownerTenant.canonical_hostname ? (
       <AdminRouteStatus>Redirecting to your store…</AdminRouteStatus>
     ) : (
       <AdminRouteStatus>Store hostname is not configured.</AdminRouteStatus>
