@@ -312,3 +312,45 @@ def test_owner_cannot_update_another_tenant_settings(client):
     assert response.status_code == 404
     other_tenant.refresh_from_db()
     assert other_tenant.name == "Other Store"
+
+@pytest.mark.django_db
+@override_settings(
+    TENANT_ROUTING_MODE="path",
+    PLATFORM_FRONTEND_ORIGIN="https://django-commerce-web.vercel.app",
+)
+def test_owner_updates_store_name_and_path_url(client):
+    owner = User.objects.create_user(
+        email="path-owner@example.com",
+        password="strong-test-password-123",
+        account_type=User.AccountType.PLATFORM,
+    )
+    tenant = Tenant.objects.create(slug="old-store", name="Old Store")
+    TenantOwner.objects.create(user=owner, tenant=tenant)
+    access_token = str(RefreshToken.for_user(owner).access_token)
+
+    response = client.patch(
+        reverse("tenant-settings", kwargs={"tenant_slug": tenant.slug}),
+        data={"name": "New Store", "slug": "new-store"},
+        content_type="application/json",
+        headers={"authorization": f"Bearer {access_token}"},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "name": "New Store",
+        "slug": "new-store",
+        "store_url": "https://django-commerce-web.vercel.app/store/new-store",
+    }
+    tenant.refresh_from_db()
+    assert tenant.name == "New Store"
+    assert not tenant.hostnames.exists()
+
+    Tenant.objects.create(slug="taken", name="Taken Store")
+    duplicate = client.patch(
+        reverse("tenant-settings", kwargs={"tenant_slug": tenant.slug}),
+        data={"slug": "taken"},
+        content_type="application/json",
+        headers={"authorization": f"Bearer {access_token}"},
+    )
+    assert duplicate.status_code == 400
+    assert duplicate.json() == {"slug": ["This store URL is already taken."]}
