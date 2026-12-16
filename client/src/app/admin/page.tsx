@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { currentUserQueryKey, useCurrentUser } from "@/hooks/use-current-user";
 import { ApiError } from "@/lib/api-client";
 import { useAuthStore } from "@/stores/auth-store";
+import { tenantHref } from "@/lib/tenant-path";
 
 const appService = new AppService();
 
@@ -29,7 +30,7 @@ export default function AdminDashboardPage() {
     },
     onError: (error) => {
       if (error instanceof ApiError && error.status === 409) {
-        router.push("/admin/billing?subscription=required");
+        router.push(tenantHref(currentUser.data?.tenant?.slug, "/admin/billing?subscription=required"));
       }
     },
   });
