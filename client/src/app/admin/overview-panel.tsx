@@ -13,6 +13,7 @@ import {
 } from "@/app/admin/overview.service";
 import { Button } from "@/components/ui/button";
 import { formatUsd } from "@/lib/format";
+import { tenantHref } from "@/lib/tenant-path";
 import { useAuthStore } from "@/stores/auth-store";
 
 const number = new Intl.NumberFormat("en-US");
@@ -111,13 +112,13 @@ export function OverviewPanel({ tenantSlug }: { tenantSlug: string }) {
           ))}
         </div>
       ) : overview.data ? (
-        <OverviewContent key={`${tenantSlug}-${days}`} data={overview.data} />
+        <OverviewContent key={`${tenantSlug}-${days}`} data={overview.data} tenantSlug={tenantSlug} />
       ) : null}
     </section>
   );
 }
 
-function OverviewContent({ data }: { data: TenantOverview }) {
+function OverviewContent({ data, tenantSlug }: { data: TenantOverview; tenantSlug: string }) {
   const fulfillmentTotal = data.fulfillment.reduce(
     (sum, item) => sum + item.count,
     0,
@@ -129,19 +130,19 @@ function OverviewContent({ data }: { data: TenantOverview }) {
           title="Products"
           value={number.format(data.products.total)}
           detail={`${number.format(data.products.active)} active · ${number.format(data.products.total - data.products.active)} draft`}
-          href="/admin/products"
+          href={tenantHref(tenantSlug, "/admin/products")}
         />
         <Metric
           title="Total orders"
           value={number.format(data.total_orders)}
           detail={`${number.format(data.period.orders)} in the last ${data.days} days`}
-          href="/admin/orders"
+          href={tenantHref(tenantSlug, "/admin/orders")}
         />
         <Metric
           title="Customers"
           value={number.format(data.customers)}
           detail="Registered store customers"
-          href="/admin/customers"
+          href={tenantHref(tenantSlug, "/admin/customers")}
         />
         <Metric
           title="Order value"
@@ -242,7 +243,7 @@ function OverviewContent({ data }: { data: TenantOverview }) {
                     <tr key={order.id}>
                       <td className="py-4">
                         <Link
-                          href={`/admin/orders/${order.id}`}
+                          href={tenantHref(tenantSlug, `/admin/orders/${order.id}`)}
                           className="font-semibold text-slate-900 hover:text-indigo-600 hover:underline"
                         >
                           #{order.id.slice(0, 8).toUpperCase()}
@@ -276,7 +277,7 @@ function OverviewContent({ data }: { data: TenantOverview }) {
                 Orders will appear here as customers check out.
               </p>
               <Link
-                href="/admin/products/create"
+                href={tenantHref(tenantSlug, "/admin/products/create")}
                 className="mt-4 inline-block text-sm font-semibold text-indigo-600 hover:underline"
               >
                 Add a product →
