@@ -94,7 +94,9 @@ class TenantSettingsSerializer(serializers.ModelSerializer):
                     tenant=tenant,
                     hostname=hostname,
                     kind=TenantHostname.Kind.SUBDOMAIN,
-                    is_canonical=not tenant.hostnames.filter(is_canonical=True).exists(),
+                    is_canonical=not tenant.hostnames.filter(
+                        is_canonical=True
+                    ).exists(),
                 )
             elif subdomain.hostname != hostname:
                 subdomain.hostname = hostname
