@@ -18,7 +18,7 @@ export function CustomerGuestOnly({
 
   useEffect(() => {
     if (status === "authenticated") router.replace(tenantHref(tenantSlug, "/account"));
-  }, [router, status]);
+  }, [router, status, tenantSlug]);
 
   if (status !== "unauthenticated") {
     return (
