@@ -143,7 +143,7 @@ export default function ProductsPage() {
           ),
         }),
       ]),
-    [deleteProduct.isPending, pendingProductId, removeProduct],
+    [deleteProduct.isPending, pendingProductId, removeProduct, tenantSlug],
   );
 
   if (currentUser.isPending) {
