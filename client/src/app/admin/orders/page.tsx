@@ -173,7 +173,7 @@ export default function OrdersPage() {
           },
         }),
       ]),
-    [updateFulfillment],
+    [tenantSlug, updateFulfillment],
   );
 
   if (currentUser.isPending) return <OrdersLoading />;
