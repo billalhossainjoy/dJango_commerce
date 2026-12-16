@@ -11,6 +11,7 @@ import {
 } from "@/app/(site)/cart/use-cart";
 import { getApiErrorMessage } from "@/lib/api-client";
 import { formatUsd } from "@/lib/format";
+import { tenantHref } from "@/lib/tenant-path";
 
 export function CartContent({ tenantSlug }: { tenantSlug: string }) {
   const cart = useCart(tenantSlug);
@@ -75,7 +76,7 @@ export function CartContent({ tenantSlug }: { tenantSlug: string }) {
             </p>
           </div>
           <Link
-            href="/#products"
+            href={tenantHref(tenantSlug, "/#products")}
             className="text-sm font-semibold text-indigo-700 hover:text-indigo-800"
           >
             Continue shopping →
@@ -112,7 +113,7 @@ export function CartContent({ tenantSlug }: { tenantSlug: string }) {
                       className="grid grid-cols-[96px_minmax(0,1fr)] gap-4 p-4 sm:grid-cols-[128px_minmax(0,1fr)] sm:gap-6 sm:p-6"
                     >
                       <Link
-                        href={`/products/${item.product.slug}`}
+                        href={tenantHref(tenantSlug, `/products/${item.product.slug}`)}
                         className="relative aspect-square overflow-hidden rounded-xl bg-zinc-100"
                       >
                         {image?.url ? (
@@ -203,7 +204,7 @@ export function CartContent({ tenantSlug }: { tenantSlug: string }) {
                 Shipping and final totals will be calculated during checkout.
               </p>
               <Link
-                href="/checkout"
+                href={tenantHref(tenantSlug, "/checkout")}
                 className="mt-6 grid h-12 w-full place-items-center rounded-xl bg-zinc-950 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700"
               >
                 Continue to checkout
