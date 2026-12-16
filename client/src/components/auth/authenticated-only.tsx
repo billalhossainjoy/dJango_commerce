@@ -23,7 +23,7 @@ export function AuthenticatedOnly({
   const shouldCheckBilling = Boolean(
     tenantSlug &&
       ownerTenant?.status === "provisioning" &&
-      !pathname.startsWith("/admin/billing"),
+      !pathname.includes("/admin/billing"),
   );
   const subscription = useSubscription(false, shouldCheckBilling);
 
