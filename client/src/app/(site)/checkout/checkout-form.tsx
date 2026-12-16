@@ -15,6 +15,7 @@ import { FieldError, FieldGroup } from "@/components/ui/field";
 import { FormInput } from "@/components/ui/form-input";
 import { getApiErrorMessage } from "@/lib/api-client";
 import { formatUsd } from "@/lib/format";
+import { tenantHref } from "@/lib/tenant-path";
 
 const checkoutSchema = z.object({
   email: z.email("Enter a valid email address."),
@@ -76,7 +77,7 @@ export function CheckoutForm({ tenantSlug }: { tenantSlug: string }) {
           shipping_country_code: values.countryCode.toUpperCase(),
         },
       });
-      router.replace(`/checkout/success/${order.id}`);
+      router.replace(tenantHref(tenantSlug, `/checkout/success/${order.id}`));
     } catch (error) {
       setError("root", {
         message: getApiErrorMessage(error, "Unable to create your order."),
@@ -122,7 +123,7 @@ export function CheckoutForm({ tenantSlug }: { tenantSlug: string }) {
             Add a product before starting checkout.
           </p>
           <Link
-            href="/#products"
+            href={tenantHref(tenantSlug, "/#products")}
             className="mt-7 inline-block rounded-xl bg-zinc-950 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700"
           >
             Browse products
@@ -139,7 +140,7 @@ export function CheckoutForm({ tenantSlug }: { tenantSlug: string }) {
     <main className="checkout-theme min-h-screen border-t border-zinc-200 bg-[#f7f7f5] text-zinc-950">
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         <nav aria-label="Checkout progress" className="text-sm text-zinc-500">
-          <Link className="font-medium text-indigo-700 hover:text-indigo-800" href="/cart">
+          <Link className="font-medium text-indigo-700 hover:text-indigo-800" href={tenantHref(tenantSlug, "/cart")}>
             Cart
           </Link>
           <span aria-hidden="true" className="mx-2 text-zinc-300">
