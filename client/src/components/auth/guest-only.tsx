@@ -5,6 +5,7 @@ import { useEffect } from "react";
 
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useAuthStore } from "@/stores/auth-store";
+import { tenantHref } from "@/lib/tenant-path";
 
 export function GuestOnly({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -13,7 +14,11 @@ export function GuestOnly({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (status === "authenticated" && currentUser.data) {
-      router.replace(currentUser.data.is_staff ? "/platform-admin" : "/admin");
+      router.replace(
+        currentUser.data.is_staff
+          ? "/platform-admin"
+          : tenantHref(currentUser.data.tenant?.slug, "/admin"),
+      );
     }
   }, [currentUser.data, router, status]);
 

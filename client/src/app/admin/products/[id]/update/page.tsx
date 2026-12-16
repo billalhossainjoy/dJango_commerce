@@ -14,6 +14,8 @@ import {
 } from "@/app/admin/products/use-products";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { getApiErrorMessage } from "@/lib/api-client";
+import { useAdminTenantSlug } from "@/components/admin/admin-tenant-context";
+import { tenantHref } from "@/lib/tenant-path";
 
 export default function UpdateProductPage({
   params,
@@ -22,6 +24,7 @@ export default function UpdateProductPage({
 }) {
   const { id } = use(params);
   const router = useRouter();
+  const tenantSlug = useAdminTenantSlug();
   const currentUser = useCurrentUser();
   const product = useProduct(id);
   const updateProduct = useUpdateProduct(id);
@@ -56,6 +59,7 @@ export default function UpdateProductPage({
         isDeletingImage={deleteImage.isPending}
         isMakingImagePrimary={makeImagePrimary.isPending}
         isUpdatingImageAltText={updateImageAltText.isPending}
+        cancelHref={tenantHref(tenantSlug, "/admin/products")}
         submitLabel="Save changes"
         pendingLabel="Saving…"
         isPending={updateProduct.isPending || uploadImages.isPending}
@@ -80,7 +84,7 @@ export default function UpdateProductPage({
               );
             }
           }
-          router.replace("/admin/products");
+          router.replace(tenantHref(tenantSlug, "/admin/products"));
         }}
       />
     </div>

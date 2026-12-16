@@ -19,6 +19,8 @@ import {
 } from "@/components/ui/data-table";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { formatUsd } from "@/lib/format";
+import { useAdminTenantSlug } from "@/components/admin/admin-tenant-context";
+import { tenantHref } from "@/lib/tenant-path";
 
 const dateFormatter = new Intl.DateTimeFormat("en", {
   dateStyle: "medium",
@@ -60,6 +62,7 @@ function getOrderRowId(order: AdminOrder) {
 }
 
 export default function OrdersPage() {
+  const tenantSlug = useAdminTenantSlug();
   const currentUser = useCurrentUser();
   const orders = useAdminOrders();
   const updateFulfillment = useUpdateOrderFulfillment();
@@ -133,7 +136,7 @@ export default function OrdersPage() {
               return (
                 <Link
                   className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                  href={`/admin/orders/${row.original.id}`}
+                  href={tenantHref(tenantSlug, `/admin/orders/${row.original.id}`)}
                 >
                   View
                 </Link>
@@ -146,7 +149,7 @@ export default function OrdersPage() {
               <div className="flex items-center gap-2">
                 <Link
                   className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                  href={`/admin/orders/${row.original.id}`}
+                  href={tenantHref(tenantSlug, `/admin/orders/${row.original.id}`)}
                 >
                   View
                 </Link>
@@ -170,7 +173,7 @@ export default function OrdersPage() {
           },
         }),
       ]),
-    [updateFulfillment],
+    [tenantSlug, updateFulfillment],
   );
 
   if (currentUser.isPending) return <OrdersLoading />;

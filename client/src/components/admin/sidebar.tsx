@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { adminNavigation } from "@/components/admin/navigation";
 import { cn } from "@/lib/utils";
+import { tenantHref } from "@/lib/tenant-path";
 
 function NavIcon({ name }: { name: string }) {
   const paths: Record<string, React.ReactNode> = {
@@ -18,7 +19,7 @@ function NavIcon({ name }: { name: string }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-[18px]">{paths[name]}</svg>;
 }
 
-export function AdminSidebar() {
+export function AdminSidebar({ tenantSlug }: { tenantSlug: string | null }) {
   const pathname = usePathname();
 
   return (
@@ -36,15 +37,16 @@ export function AdminSidebar() {
         className="flex gap-1 overflow-x-auto px-3 pb-4 md:flex-col md:px-4 md:pb-6"
       >
         {adminNavigation.map((item) => {
+          const href = tenantHref(tenantSlug, item.href);
           const isActive =
             item.href === "/admin"
-              ? pathname === item.href
-              : pathname.startsWith(`${item.href}/`) || pathname === item.href;
+              ? pathname === href
+              : pathname.startsWith(`${href}/`) || pathname === href;
 
           return (
             <Link
               key={item.href}
-              href={item.href}
+              href={href}
               aria-current={isActive ? "page" : undefined}
               className={cn(
                 "flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",

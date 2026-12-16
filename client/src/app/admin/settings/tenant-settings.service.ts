@@ -3,8 +3,10 @@ import { apiRequest } from "@/lib/api-client";
 export type TenantSettings = {
   name: string;
   slug: string;
-  subdomain: string;
-};
+} & (
+  | { store_url: string; subdomain?: never }
+  | { subdomain: string; store_url?: never }
+);
 
 function settingsPath(tenantSlug: string) {
   return `/api/v1/tenants/${encodeURIComponent(tenantSlug)}/admin/settings/`;

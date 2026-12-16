@@ -3,17 +3,20 @@ import Link from "next/link";
 
 import type { StorefrontProduct } from "@/app/(site)/products/product.service";
 import { formatUsd } from "@/lib/format";
+import { tenantHref } from "@/lib/tenant-path";
 
 export function StorefrontProductCard({
   product,
+  tenantSlug,
 }: {
   product: StorefrontProduct;
+  tenantSlug: string;
 }) {
   const primaryImage = product.images[0];
 
   return (
     <Link
-      href={`/products/${product.slug}`}
+      href={tenantHref(tenantSlug, `/products/${product.slug}`)}
       className="group overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
     >
       <div className="relative aspect-square overflow-hidden bg-zinc-100">

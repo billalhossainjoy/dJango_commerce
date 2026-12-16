@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useStorefrontProducts } from "@/app/(site)/products/use-products";
 import { StorefrontProductCard } from "@/components/storefront-product-card";
 import { useTenantQuery } from "@/hooks/use-tenant-query";
+import { tenantHref } from "@/lib/tenant-path";
 
 export function Storefront({ tenantSlug }: { tenantSlug: string | null }) {
   const tenant = useTenantQuery(tenantSlug);
@@ -71,7 +72,7 @@ export function Storefront({ tenantSlug }: { tenantSlug: string | null }) {
                 Explore the collection
               </Link>
               <Link
-                href="/account"
+                href={tenantHref(tenantSlug, "/account")}
                 className="rounded-xl border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
               >
                 My account
@@ -127,7 +128,7 @@ export function Storefront({ tenantSlug }: { tenantSlug: string | null }) {
         {products.data?.length ? (
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {products.data.map((product) => (
-              <StorefrontProductCard key={product.id} product={product} />
+              <StorefrontProductCard key={product.id} product={product} tenantSlug={tenantSlug ?? ""} />
             ))}
           </div>
         ) : (

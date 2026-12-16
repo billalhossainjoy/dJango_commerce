@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { useAccountTenantSlug } from "@/app/(site)/account/account-shell";
 import { useCurrentCustomer } from "@/hooks/use-current-customer";
+import { tenantHref } from "@/lib/tenant-path";
 
 export function AccountContent() {
   const tenantSlug = useAccountTenantSlug();
@@ -32,7 +33,7 @@ export function AccountContent() {
 
       <div className="mt-8 grid gap-5 sm:grid-cols-2">
         <Link
-          href="/account/orders"
+          href={tenantHref(tenantSlug, "/account/orders")}
           className="group rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
         >
           <p className="text-sm font-medium text-zinc-500">Order history</p>
@@ -48,7 +49,7 @@ export function AccountContent() {
         </Link>
 
         <Link
-          href="/account/settings"
+          href={tenantHref(tenantSlug, "/account/settings")}
           className="group rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
         >
           <p className="text-sm font-medium text-zinc-500">Account details</p>
@@ -71,7 +72,7 @@ export function AccountContent() {
           Return to the storefront and browse the current collection.
         </p>
         <Link
-          href="/#products"
+          href={tenantHref(tenantSlug, "/#products")}
           className="mt-6 inline-block rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-100"
         >
           Browse products

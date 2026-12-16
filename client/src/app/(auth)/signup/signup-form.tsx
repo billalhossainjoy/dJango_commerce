@@ -67,6 +67,7 @@ export function SignupForm() {
 
   const slug = useWatch({ control, name: "slug" }).trim();
   const rootDomain = process.env.NEXT_PUBLIC_PLATFORM_ROOT_DOMAIN;
+  const isPathRouting = process.env.NEXT_PUBLIC_TENANT_ROUTING_MODE === "path";
 
   const submitSignup = handleSubmit(async (values) => {
     try {
@@ -99,7 +100,7 @@ export function SignupForm() {
           <div className="flex min-w-0 items-stretch">
             <Input
               id="store-slug"
-              className={rootDomain ? "relative z-10 rounded-r-none" : undefined}
+              className={rootDomain && !isPathRouting ? "relative z-10 rounded-r-none" : undefined}
               type="text"
               placeholder="storename"
               autoComplete="off"
@@ -118,7 +119,7 @@ export function SignupForm() {
                 },
               })}
             />
-            {rootDomain ? (
+            {rootDomain && !isPathRouting ? (
               <span className="flex shrink-0 items-center whitespace-nowrap rounded-r-md border border-l-0 border-input bg-muted px-3 text-sm text-muted-foreground">
                 .{rootDomain}
               </span>
@@ -126,7 +127,14 @@ export function SignupForm() {
           </div>
           <FieldDescription id="store-url-preview" className="break-words" aria-live="polite">
             {rootDomain ? (
-              <>Your store URL: <span className="font-medium text-foreground">{slug || "storename"}.{rootDomain}</span></>
+              <>
+                Your store URL:{" "}
+                <span className="font-medium text-foreground">
+                  {isPathRouting
+                    ? `https://${rootDomain}/store/${slug || "storename"}`
+                    : `${slug || "storename"}.${rootDomain}`}
+                </span>
+              </>
             ) : (
               "Your store address will use the platform domain."
             )}

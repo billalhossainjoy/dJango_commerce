@@ -72,3 +72,5 @@ strict_model_abstract_attrs = true
 [[tool.mypy.overrides]]
 module = ["cloudinary.*", "environ"]
 ignore_missing_imports = true
+[tool.vercel]
+entrypoint = "config.wsgi:application"

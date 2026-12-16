@@ -8,9 +8,12 @@ import {
   useCreateProduct,
 } from "@/app/admin/products/use-products";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { useAdminTenantSlug } from "@/components/admin/admin-tenant-context";
+import { tenantHref } from "@/lib/tenant-path";
 
 export default function CreateProductPage() {
   const router = useRouter();
+  const tenantSlug = useAdminTenantSlug();
   const currentUser = useCurrentUser();
   const createProduct = useCreateProduct();
 
@@ -32,16 +35,17 @@ export default function CreateProductPage() {
         Create a product for your tenant storefront.
       </p>
       <ProductForm
+        cancelHref={tenantHref(tenantSlug, "/admin/products")}
         submitLabel="Create product"
         pendingLabel="Creating…"
         isPending={createProduct.isPending}
         onSubmit={async (input, images) => {
           try {
             await createProduct.mutateAsync({ input, images });
-            router.replace("/admin/products");
+            router.replace(tenantHref(tenantSlug, "/admin/products"));
           } catch (error) {
             if (error instanceof ProductImageUploadError) {
-              router.replace(`/admin/products/${error.productId}/update`);
+              router.replace(tenantHref(tenantSlug, `/admin/products/${error.productId}/update`));
             }
             throw error;
           }

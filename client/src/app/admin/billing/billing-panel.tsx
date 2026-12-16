@@ -14,6 +14,8 @@ import {
 } from "@/app/admin/billing/use-billing";
 import { Button } from "@/components/ui/button";
 import { getApiErrorMessage } from "@/lib/api-client";
+import { useAdminTenantSlug } from "@/components/admin/admin-tenant-context";
+import { tenantHref } from "@/lib/tenant-path";
 
 const statusLabels: Record<SubscriptionStatus, string> = {
   not_started: "No subscription",
@@ -37,6 +39,7 @@ const canStartCheckout: SubscriptionStatus[] = [
 const dateFormatter = new Intl.DateTimeFormat("en", { dateStyle: "long" });
 
 export function BillingPanel() {
+  const tenantSlug = useAdminTenantSlug();
   const searchParams = useSearchParams();
   const checkoutSucceeded = searchParams.get("checkout") === "success";
   const subscription = useSubscription(checkoutSucceeded);
@@ -76,7 +79,7 @@ export function BillingPanel() {
           </span>
           {subscription.data.has_access ? (
             <Button asChild size="sm" className="w-fit">
-              <Link href="/admin">Go to dashboard</Link>
+              <Link href={tenantHref(tenantSlug, "/admin")}>Go to dashboard</Link>
             </Button>
           ) : null}
         </div>

@@ -18,6 +18,7 @@ import type { StorefrontProduct } from "@/app/(site)/products/product.service";
 import { StorefrontProductCard } from "@/components/storefront-product-card";
 import { getApiErrorMessage } from "@/lib/api-client";
 import { formatUsd } from "@/lib/format";
+import { tenantHref } from "@/lib/tenant-path";
 
 type ProductDetailsProps = {
   tenantSlug: string;
@@ -116,7 +117,7 @@ export function ProductDetails({
           This product could not be found or is no longer available.
         </p>
         <Link
-          href="/"
+          href={tenantHref(tenantSlug, "/")}
           className="mt-6 inline-block font-semibold text-indigo-700 hover:text-indigo-800"
         >
           Back to store
@@ -313,7 +314,7 @@ export function ProductDetails({
                   </div>
                 </div>
                 <Link
-                  href="/cart"
+                  href={tenantHref(tenantSlug, "/cart")}
                   className="rounded-xl bg-zinc-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
                 >
                   View cart
@@ -452,6 +453,7 @@ export function ProductDetails({
                 <StorefrontProductCard
                   key={suggestion.id}
                   product={suggestion}
+                  tenantSlug={tenantSlug}
                 />
               ))}
             </div>

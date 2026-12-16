@@ -6,6 +6,7 @@ import { CustomerSignupForm } from "@/app/(auth)/signup/customer-signup-form";
 import { CustomerGuestOnly } from "@/components/auth/customer-guest-only";
 import { GuestOnly } from "@/components/auth/guest-only";
 import { getHostRoute } from "@/lib/host-route";
+import { tenantHref } from "@/lib/tenant-path";
 
 export const metadata: Metadata = {
   title: "Create account",
@@ -30,7 +31,7 @@ export default async function SignupPage() {
       )}
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link className="font-medium text-primary underline underline-offset-4 hover:text-primary/80" href="/login">
+        <Link className="font-medium text-primary underline underline-offset-4 hover:text-primary/80" href={tenantHref(tenantSlug, "/login")}>
           Log in
         </Link>
       </p>

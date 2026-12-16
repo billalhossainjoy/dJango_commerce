@@ -10,6 +10,7 @@ import { FieldError, FieldGroup } from "@/components/ui/field";
 import { FormInput } from "@/components/ui/form-input";
 import { useCustomerAuth } from "@/hooks/use-customer-auth";
 import { getApiErrorMessage } from "@/lib/api-client";
+import { tenantHref } from "@/lib/tenant-path";
 
 const schema = z
   .object({
@@ -40,7 +41,7 @@ export function CustomerSignupForm({ tenantSlug }: { tenantSlug: string }) {
   const submit = handleSubmit(async ({ email, password }) => {
     try {
       await auth.signup({ email, password });
-      router.replace("/verify-email");
+      router.replace(tenantHref(tenantSlug, "/verify-email"));
     } catch (error) {
       setError("root", {
         message: getApiErrorMessage(error, "Unable to create your account."),

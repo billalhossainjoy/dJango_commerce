@@ -9,6 +9,7 @@ import { useCustomerAuth } from "@/hooks/use-customer-auth";
 import { useCurrentCustomer } from "@/hooks/use-current-customer";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useTenantQuery } from "@/hooks/use-tenant-query";
+import { tenantHref } from "@/lib/tenant-path";
 
 export function Header({ tenantSlug }: { tenantSlug: string | null }) {
   const platformAuth = useAuth();
@@ -30,7 +31,7 @@ export function Header({ tenantSlug }: { tenantSlug: string | null }) {
   return (
     <header className="border-b border-zinc-200 bg-white text-zinc-950">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-        <Link className="text-lg font-semibold tracking-tight" href="/">
+        <Link className="text-lg font-semibold tracking-tight" href={tenantHref(tenantSlug, "/")}>
           {isTenant ? tenant.data?.name ?? tenantSlug : "E-commerce"}
         </Link>
 
@@ -54,7 +55,7 @@ export function Header({ tenantSlug }: { tenantSlug: string | null }) {
         <nav className="flex items-center gap-4" aria-label="Account navigation">
           {isTenant ? (
             <Link
-              href="/cart"
+              href={tenantHref(tenantSlug, "/cart")}
               aria-label={`Shopping cart with ${cart.data?.item_count ?? 0} items`}
               className="relative flex items-center gap-2 text-sm font-medium text-zinc-700 transition hover:text-zinc-950"
             >
@@ -126,7 +127,7 @@ export function Header({ tenantSlug }: { tenantSlug: string | null }) {
                   <DropdownMenu.Item asChild>
                     <Link
                       className="flex cursor-pointer rounded-lg px-2 py-2 text-sm outline-none hover:bg-zinc-100 focus:bg-zinc-100"
-                      href={isTenant ? "/account" : platformDashboardHref}
+                      href={isTenant ? tenantHref(tenantSlug, "/account") : platformDashboardHref}
                     >
                       {isTenant ? "Account" : "Store dashboard"}
                     </Link>
@@ -144,13 +145,13 @@ export function Header({ tenantSlug }: { tenantSlug: string | null }) {
             <>
               <Link
                 className="text-sm font-medium text-zinc-700 transition hover:text-zinc-950"
-                href="/login"
+                href={tenantHref(tenantSlug, "/login")}
               >
                 Log in
               </Link>
               <Link
                 className="rounded-lg bg-zinc-950 px-3 py-2 text-sm font-medium text-white transition hover:bg-zinc-800"
-                href="/signup"
+                href={tenantHref(tenantSlug, "/signup")}
               >
                 {isTenant ? "Create account" : "Start selling"}
               </Link>
