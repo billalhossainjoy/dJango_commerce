@@ -148,7 +148,7 @@ function OverviewContent({ data, tenantSlug }: { data: TenantOverview; tenantSlu
           title="Order value"
           value={formatUsd(data.period.order_value_cents)}
           detail={`Confirmed + paid · last ${data.days} days`}
-          href="/admin/orders"
+          href={tenantHref(tenantSlug, "/admin/orders")}
         />
       </div>
 
@@ -213,7 +213,7 @@ function OverviewContent({ data, tenantSlug }: { data: TenantOverview; tenantSlu
               Recent orders
             </h3>
             <Link
-              href="/admin/orders"
+              href={tenantHref(tenantSlug, "/admin/orders")}
               className="text-sm font-semibold text-indigo-600 hover:underline"
             >
               View all →
@@ -316,7 +316,7 @@ function OverviewContent({ data, tenantSlug }: { data: TenantOverview; tenantSlu
             </div>
           </div>
           <Link
-            href="/admin/products"
+            href={tenantHref(tenantSlug, "/admin/products")}
             className="mt-6 inline-block text-sm font-semibold text-indigo-600 hover:underline"
           >
             Manage inventory →
