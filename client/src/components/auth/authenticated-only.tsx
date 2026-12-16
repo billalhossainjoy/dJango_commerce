@@ -43,7 +43,13 @@ export function AuthenticatedOnly({
     if (tenantSlug && ownerTenant?.slug !== tenantSlug) {
       if (process.env.NEXT_PUBLIC_TENANT_ROUTING_MODE === "path") {
         if (ownerTenant?.slug) {
-          router.replace(tenantHref(ownerTenant.slug, pathname));
+          const currentPrefix = tenantSlug
+            ? `/store/${encodeURIComponent(tenantSlug)}`
+            : "";
+          const relativePath = currentPrefix && pathname.startsWith(currentPrefix)
+            ? pathname.slice(currentPrefix.length) || "/"
+            : pathname;
+          router.replace(tenantHref(ownerTenant.slug, relativePath));
         }
         return;
       }
