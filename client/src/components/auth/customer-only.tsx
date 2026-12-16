@@ -20,7 +20,7 @@ export function CustomerOnly({
     if (status === "unauthenticated") {
       router.replace(tenantHref(tenantSlug, "/login"));
     }
-  }, [router, status]);
+  }, [router, status, tenantSlug]);
 
   if (status !== "authenticated") {
     return (
