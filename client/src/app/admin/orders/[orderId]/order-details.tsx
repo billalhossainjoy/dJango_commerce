@@ -12,6 +12,8 @@ import {
   useUpdateOrderFulfillment,
 } from "@/app/admin/orders/use-orders";
 import { formatUsd } from "@/lib/format";
+import { useAdminTenantSlug } from "@/components/admin/admin-tenant-context";
+import { tenantHref } from "@/lib/tenant-path";
 
 const dateFormatter = new Intl.DateTimeFormat("en", {
   dateStyle: "long",
@@ -19,6 +21,7 @@ const dateFormatter = new Intl.DateTimeFormat("en", {
 });
 
 export function OrderDetails({ orderId }: { orderId: string }) {
+  const tenantSlug = useAdminTenantSlug();
   const order = useAdminOrder(orderId);
   const updateFulfillment = useUpdateOrderFulfillment();
   const cancelOrder = useCancelOrder();
@@ -43,7 +46,7 @@ export function OrderDetails({ orderId }: { orderId: string }) {
     <div className="mx-auto max-w-6xl">
       <Link
         className="text-sm font-semibold text-indigo-600 hover:text-indigo-700"
-        href="/admin/orders"
+        href={tenantHref(tenantSlug, "/admin/orders")}
       >
         ← Back to orders
       </Link>
