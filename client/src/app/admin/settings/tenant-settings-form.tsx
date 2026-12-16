@@ -45,10 +45,15 @@ export function TenantSettingsForm() {
   return <SettingsForm settings={settings.data} />;
 }
 
+function getTenantStoreUrl(settings: TenantSettings): string {
+  if (settings.store_url) return settings.store_url;
+  if (settings.subdomain) return `https://${settings.subdomain}`;
+  throw new Error("The store URL is not configured.");
+}
+
 function SettingsForm({ settings }: { settings: TenantSettings }) {
   const updateSettings = useUpdateTenantSettings();
-  const currentStoreUrl =
-    settings.store_url ?? `https://${settings.subdomain}`;
+  const currentStoreUrl = getTenantStoreUrl(settings);
   const isPathRouting = Boolean(settings.store_url);
 
   function getStoreUrl(nextSlug: string) {
@@ -78,9 +83,7 @@ function SettingsForm({ settings }: { settings: TenantSettings }) {
       const updated = await updateSettings.mutateAsync(values);
       reset({ name: updated.name, slug: updated.slug });
       if (updated.slug !== settings.slug) {
-        const destination = new URL(
-          updated.store_url ?? `https://${updated.subdomain}`,
-        );
+        const destination = new URL(getTenantStoreUrl(updated));
         destination.pathname = updated.store_url
           ? `${destination.pathname.replace(/\/$/, "")}/admin/settings`
           : "/admin/settings";
