@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { AdminHeader } from "@/components/admin/header";
+import { AdminTenantProvider } from "@/components/admin/admin-tenant-context";
 import { AdminSidebar } from "@/components/admin/sidebar";
 import { AuthenticatedOnly } from "@/components/auth/authenticated-only";
 import { getHostRoute } from "@/lib/host-route";
@@ -22,19 +23,21 @@ export default async function AdminLayout({
     );
   }
 
+  const tenantSlug = route.kind === "tenant" ? route.tenantSlug : null;
+
   return (
-    <AuthenticatedOnly
-      tenantSlug={route.kind === "tenant" ? route.tenantSlug : null}
-    >
-      <div className="admin-theme flex min-h-screen bg-[#f6f7fb] text-slate-950">
-        <AdminSidebar tenantSlug={route.kind === "tenant" ? route.tenantSlug : null} />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <AdminHeader tenantSlug={route.kind === "tenant" ? route.tenantSlug : null} />
-          <main className="min-w-0 flex-1 px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
-            {children}
-          </main>
+    <AuthenticatedOnly tenantSlug={tenantSlug}>
+      <AdminTenantProvider tenantSlug={tenantSlug}>
+        <div className="admin-theme flex min-h-screen bg-[#f6f7fb] text-slate-950">
+          <AdminSidebar tenantSlug={tenantSlug} />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <AdminHeader tenantSlug={tenantSlug} />
+            <main className="min-w-0 flex-1 px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
+              {children}
+            </main>
+          </div>
         </div>
-      </div>
+      </AdminTenantProvider>
     </AuthenticatedOnly>
   );
 }
