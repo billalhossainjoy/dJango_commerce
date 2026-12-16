@@ -9,6 +9,7 @@ import type { AuthTokens } from "@/app/app.service";
 import { claimGuestCart } from "@/app/(site)/cart/use-cart";
 import { Button } from "@/components/ui/button";
 import { apiRequest, getApiErrorMessage } from "@/lib/api-client";
+import { tenantHref } from "@/lib/tenant-path";
 import { authSessionQueryKey, useAuthStore } from "@/stores/auth-store";
 import {
   customerSessionQueryKey,
@@ -86,7 +87,7 @@ export function AccountEmailForm({
           });
           setOwnerAuthenticated(result.access);
         }
-        router.replace(result.redirect_to);
+        router.replace(tenantHref(tenantSlug, result.redirect_to));
         return;
       }
       if (hasLink) {
@@ -242,14 +243,14 @@ export function AccountEmailForm({
       <div className="mt-6 space-y-3 text-center text-sm">
         {/* A full navigation clears any in-memory session after a password reset. */}
         <a
-          href="/login"
+          href={tenantHref(tenantSlug, "/login")}
           className="block font-medium text-primary underline underline-offset-4"
         >
           Back to sign in
         </a>
         {mode === "reset" ? (
           <Link
-            href="/forgot-password"
+            href={tenantHref(tenantSlug, "/forgot-password")}
             className="block text-muted-foreground underline underline-offset-4"
           >
             Request a new reset link
