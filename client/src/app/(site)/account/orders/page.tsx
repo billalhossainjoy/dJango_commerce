@@ -1,6 +1,11 @@
 import Link from "next/link";
 
+import { useAccountTenantSlug } from "@/app/(site)/account/account-shell";
+import { tenantHref } from "@/lib/tenant-path";
+
 export default function CustomerOrdersPage() {
+  const tenantSlug = useAccountTenantSlug();
+
   return (
     <div>
       <p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-700">
@@ -24,7 +29,7 @@ export default function CustomerOrdersPage() {
           When you place an order, its status and details will appear here.
         </p>
         <Link
-          href="/#products"
+          href={tenantHref(tenantSlug, "/#products")}
           className="mt-6 inline-block rounded-xl bg-zinc-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800"
         >
           Start shopping
