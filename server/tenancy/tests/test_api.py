@@ -313,6 +313,7 @@ def test_owner_cannot_update_another_tenant_settings(client):
     other_tenant.refresh_from_db()
     assert other_tenant.name == "Other Store"
 
+
 @pytest.mark.django_db
 @override_settings(
     TENANT_ROUTING_MODE="path",
