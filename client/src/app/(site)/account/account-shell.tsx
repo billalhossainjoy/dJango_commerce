@@ -60,16 +60,16 @@ export function AccountShell({
               className="flex gap-2 overflow-x-auto lg:flex-col"
             >
               {accountNavigation.map((item) => {
+                const href = tenantHref(tenantSlug, item.href);
                 const isActive =
                   item.href === "/account"
-                    ? pathname === item.href
-                    : pathname === item.href ||
-                      pathname.startsWith(`${item.href}/`);
+                    ? pathname === href
+                    : pathname === href || pathname.startsWith(`${href}/`);
 
                 return (
                   <Link
                     key={item.href}
-                    href={tenantHref(tenantSlug, item.href)}
+                    href={href}
                     aria-current={isActive ? "page" : undefined}
                     className={cn(
                       "shrink-0 rounded-xl px-4 py-3 text-sm font-medium transition",
