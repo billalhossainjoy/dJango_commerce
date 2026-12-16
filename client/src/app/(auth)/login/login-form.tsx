@@ -12,6 +12,7 @@ import { FieldError, FieldGroup } from "@/components/ui/field";
 import { useAuth } from "@/hooks/use-auth";
 import { useTenantLogin } from "@/hooks/use-tenant-login";
 import { getApiErrorMessage } from "@/lib/api-client";
+import { tenantHref } from "@/lib/tenant-path";
 
 const loginSchema = z.object({
   email: z.email("Enter a valid email address."),
@@ -43,7 +44,7 @@ export function LoginForm({
       if (tenantSlug) {
         const result = await tenantLogin.mutateAsync({ email, password });
         router.replace(
-          result.account_type === "platform" ? "/admin" : "/account",
+          tenantHref(tenantSlug, result.account_type === "platform" ? "/admin" : "/account"),
         );
       } else {
         const result = await platformAuth.login({ email, password });
@@ -83,7 +84,7 @@ export function LoginForm({
 
           <FieldError>{errors.root?.message}</FieldError>
 
-          <Link href="/forgot-password" className="text-sm font-medium text-primary underline underline-offset-4">
+          <Link href={tenantHref(tenantSlug, "/forgot-password")} className="text-sm font-medium text-primary underline underline-offset-4">
             Forgot your password?
           </Link>
 
@@ -97,7 +98,7 @@ export function LoginForm({
         Need an account?{" "}
         <Link
           className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
-          href="/signup"
+          href={tenantHref(tenantSlug, "/signup")}
         >
           Sign up
         </Link>
