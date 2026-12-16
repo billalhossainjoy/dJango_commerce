@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { useOrder } from "@/app/(site)/checkout/use-checkout";
 import { formatUsd } from "@/lib/format";
+import { tenantHref } from "@/lib/tenant-path";
 
 export function OrderConfirmation({
   tenantSlug,
@@ -30,7 +31,7 @@ export function OrderConfirmation({
           <p className="mt-3 text-zinc-600">
             This order does not belong to the current customer or browser session.
           </p>
-          <Link className="mt-7 inline-block font-semibold text-indigo-700" href="/">
+          <Link className="mt-7 inline-block font-semibold text-indigo-700" href={tenantHref(tenantSlug, "/")}>
             Return to store →
           </Link>
         </section>
