@@ -47,7 +47,19 @@ export function TenantSettingsForm() {
 
 function SettingsForm({ settings }: { settings: TenantSettings }) {
   const updateSettings = useUpdateTenantSettings();
-  const rootDomain = settings.subdomain.slice(settings.slug.length + 1);
+  const currentStoreUrl =
+    settings.store_url ?? `https://${settings.subdomain}`;
+  const isPathRouting = Boolean(settings.store_url);
+
+  function getStoreUrl(nextSlug: string) {
+    const destination = new URL(currentStoreUrl);
+    if (isPathRouting) {
+      destination.pathname = `/store/${encodeURIComponent(nextSlug)}`;
+    } else {
+      destination.hostname = `${nextSlug}.${destination.hostname}`;
+    }
+    return destination.toString().replace(/\/$/, "");
+  }
   const {
     register,
     handleSubmit,
@@ -66,9 +78,12 @@ function SettingsForm({ settings }: { settings: TenantSettings }) {
       const updated = await updateSettings.mutateAsync(values);
       reset({ name: updated.name, slug: updated.slug });
       if (updated.slug !== settings.slug) {
-        const destination = new URL(window.location.href);
-        destination.hostname = updated.subdomain;
-        destination.pathname = "/admin/settings";
+        const destination = new URL(
+          updated.store_url ?? `https://${updated.subdomain}`,
+        );
+        destination.pathname = updated.store_url
+          ? `${destination.pathname.replace(/\/$/, "")}/admin/settings`
+          : "/admin/settings";
         destination.search = "";
         destination.hash = "";
         window.location.assign(destination);
@@ -102,8 +117,8 @@ function SettingsForm({ settings }: { settings: TenantSettings }) {
         />
         <div>
           <FormInput
-            id="tenant-subdomain"
-            label="Subdomain"
+            id="tenant-store-slug"
+            label={isPathRouting ? "Store URL slug" : "Subdomain"}
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
@@ -111,12 +126,12 @@ function SettingsForm({ settings }: { settings: TenantSettings }) {
             {...register("slug")}
           />
           <p className="mt-2 text-xs text-slate-500">
-            New address: {slug || "your-store"}.{rootDomain}
+            New address: {getStoreUrl(slug || "your-store")}
           </p>
         </div>
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Changing the subdomain moves your storefront and admin dashboard to a
-          new address. You may need to log in again after the change.
+          Changing this address moves your storefront and admin dashboard.
+          You may need to log in again after the change.
         </div>
         <FieldError>{errors.root?.message}</FieldError>
         {updateSettings.isSuccess && !isDirty ? (
