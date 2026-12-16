@@ -27,9 +27,9 @@ export default async function AdminLayout({
       tenantSlug={route.kind === "tenant" ? route.tenantSlug : null}
     >
       <div className="admin-theme flex min-h-screen bg-[#f6f7fb] text-slate-950">
-        <AdminSidebar />
+        <AdminSidebar tenantSlug={route.kind === "tenant" ? route.tenantSlug : null} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <AdminHeader />
+          <AdminHeader tenantSlug={route.kind === "tenant" ? route.tenantSlug : null} />
           <main className="min-w-0 flex-1 px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
             {children}
           </main>
