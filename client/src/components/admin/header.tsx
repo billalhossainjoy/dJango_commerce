@@ -8,8 +8,9 @@ import { adminNavigation } from "@/components/admin/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { cn } from "@/lib/utils";
+import { tenantHref } from "@/lib/tenant-path";
 
-export function AdminHeader() {
+export function AdminHeader({ tenantSlug }: { tenantSlug: string | null }) {
   const { logout } = useAuth();
   const pathname = usePathname();
   const currentUser = useCurrentUser();
@@ -30,7 +31,7 @@ export function AdminHeader() {
 
         <div className="flex items-center gap-2">
           <Link
-            href="/"
+            href={tenantHref(tenantSlug, "/")}
             className="hidden rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-950 sm:block"
           >
             View storefront
@@ -61,7 +62,7 @@ export function AdminHeader() {
                 </DropdownMenu.Label>
                 <DropdownMenu.Separator className="my-1 h-px bg-slate-100" />
                 <DropdownMenu.Item asChild>
-                  <Link href="/admin/settings" className="block cursor-pointer rounded-lg px-2 py-2 text-sm text-slate-700 outline-none hover:bg-slate-100 focus:bg-slate-100">Settings</Link>
+                  <Link href={tenantHref(tenantSlug, "/admin/settings")} className="block cursor-pointer rounded-lg px-2 py-2 text-sm text-slate-700 outline-none hover:bg-slate-100 focus:bg-slate-100">Settings</Link>
                 </DropdownMenu.Item>
                 <DropdownMenu.Item onSelect={() => void logout()} className="cursor-pointer rounded-lg px-2 py-2 text-sm text-red-600 outline-none hover:bg-red-50 focus:bg-red-50">Log out</DropdownMenu.Item>
               </DropdownMenu.Content>
@@ -71,13 +72,14 @@ export function AdminHeader() {
       </div>
       <nav className="flex gap-1 overflow-x-auto border-t border-slate-100 px-3 py-2 md:hidden" aria-label="Admin navigation">
         {adminNavigation.map((item) => {
+          const href = tenantHref(tenantSlug, item.href);
           const active = item.href === "/admin"
-            ? pathname === item.href
-            : pathname === item.href || pathname.startsWith(`${item.href}/`);
+            ? pathname === href
+            : pathname === href || pathname.startsWith(`${href}/`);
           return (
             <Link
               key={item.href}
-              href={item.href}
+              href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "shrink-0 rounded-lg px-3 py-2 text-sm font-medium",
