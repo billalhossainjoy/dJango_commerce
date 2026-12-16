@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { useCustomerAuth } from "@/hooks/use-customer-auth";
+import { tenantHref } from "@/lib/tenant-path";
 
 export function CustomerGuestOnly({
   tenantSlug,
@@ -16,7 +17,7 @@ export function CustomerGuestOnly({
   const { status } = useCustomerAuth(tenantSlug);
 
   useEffect(() => {
-    if (status === "authenticated") router.replace("/account");
+    if (status === "authenticated") router.replace(tenantHref(tenantSlug, "/account"));
   }, [router, status]);
 
   if (status !== "unauthenticated") {
