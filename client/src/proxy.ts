@@ -4,7 +4,11 @@ const TENANT_PREFIX = "/store/";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (!pathname.startsWith(TENANT_PREFIX)) return NextResponse.next();
+  if (!pathname.startsWith(TENANT_PREFIX)) {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.delete("x-tenant-slug");
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
 
   const remainder = pathname.slice(TENANT_PREFIX.length);
   const [slug, ...segments] = remainder.split("/");
